@@ -150,9 +150,11 @@ mod tests {
             .collect();
         let cloud = PointCloud::new(points);
         let clusters = cloud.cluster_by_distance(distance, point_selector::x_axis);
+        // PointCloud's iterator pops from the end, so the sorted points are visited in descending order.
+        // This test pins the long-standing order used by the image analyzer.
         assert_eq!(clusters.len(), 2);
-        assert_eq!(clusters[0], PointCloud::from([(0, 0), (5, 1), (9, 1)]));
-        assert_eq!(clusters[1], PointCloud::from([(15, 5), (17, 3)]));
+        assert_eq!(clusters[0], PointCloud::from([(17, 3), (15, 5)]));
+        assert_eq!(clusters[1], PointCloud::from([(9, 1), (5, 1), (0, 0)]));
     }
 
     #[test]
