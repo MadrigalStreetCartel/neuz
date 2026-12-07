@@ -100,12 +100,12 @@ const SupportConfig = ({ className, info, config, onChange, botStopWatch, botSta
                     <ConfigTable>
                         <ConfigTableRow
                             layout="v"
-                            label={<ConfigLabel name="Disconnect" helpText="If enabled will automatically disconnect the AFK character" />}
+                            label={<ConfigLabel name="Disconnect" helpText="This setting currently has no effect (see issue #53)." />}
                             item={<BooleanSlider value={config.on_afk_disconnect ?? false} onChange={value => onChange?.({ ...config, on_afk_disconnect: value })} />}
                         />
 
                         <ConfigTableRow
-                            label={<ConfigLabel name="No action time out" helpText="After this time character will disconnect if AFK Disconnect is enabled" />}
+                            label={<ConfigLabel name="No action time out" helpText="This setting currently has no effect (see issue #53)." />}
                             item={<TimeInput value={config.afk_timeout} onChange={value => onChange({ ...config, afk_timeout: value })} />}
                         />
 
