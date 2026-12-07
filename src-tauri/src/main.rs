@@ -120,9 +120,10 @@ fn toggle_main_size(
 
 #[tauri::command]
 fn focus_client(_state: tauri::State<AppState>, app_handle: tauri::AppHandle) {
-    let window = app_handle.get_window("client");
-    drop(window.clone().unwrap().unminimize());
-    drop(window.unwrap().set_focus());
+    if let Some(window) = app_handle.get_window("client") {
+        drop(window.unminimize());
+        drop(window.set_focus());
+    }
 }
 
 #[tauri::command]
