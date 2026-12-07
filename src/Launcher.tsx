@@ -152,9 +152,10 @@ const Launcher = ({ className }: Props) => {
                         <TextInput unit='#' value={newProfile} onChange={(value) => {setNewProfile(value.toUpperCase()) }} />
                     }
                     onYes={() => {
-                        if (newProfile.length > 0 && !idList.includes("profile_" + newProfile.toUpperCase())){
-                            invoke('create_profile', {profileId:newProfile.toUpperCase()})
-                            setList((oldValue) => [...oldValue, "profile_" + newProfile.toUpperCase()])
+                        const id = newProfile.trim().toUpperCase()
+                        if (id !== "" && !idList.some(p => p.toUpperCase() === ("profile_" + id).toUpperCase())){
+                            invoke('create_profile', {profileId:id})
+                            setList((oldValue) => [...oldValue, "profile_" + id])
                         }
                         setNewProfile("")
                     }}
@@ -166,9 +167,12 @@ const Launcher = ({ className }: Props) => {
                         <TextInput unit='#' value={newProfile} onChange={(value) => {setNewProfile(value) }} />
                     }
                     onYes={() => {
-                        if (!idList.includes("profile_" + newProfile.toUpperCase())){
-                            invoke('rename_profile', {profileId: profileId, newProfileId: newProfile})
-                            setList((oldValue) => [...oldValue.filter((val) => val.replaceAll("profile_", "") !== profileId), "profile_" + newProfile.toUpperCase()])
+                        const id = newProfile.trim().toUpperCase()
+                        if (id !== "" && !idList.some(p => p.toUpperCase() === ("profile_" + id).toUpperCase())){
+                            invoke('rename_profile', {profileId: profileId, newProfileId: id}).then(() => {
+                                setList((oldValue) => [...oldValue.filter((val) => val.replaceAll("profile_", "") !== profileId), "profile_" + id])
+                                setPID(id)
+                            })
                         }
                         setNewProfile("")
                     }}
@@ -180,9 +184,10 @@ const Launcher = ({ className }: Props) => {
                         <TextInput unit='#' value={newProfile} onChange={(value) => {setNewProfile(value) }} />
                     }
                     onYes={() => {
-                        if (!idList.includes("profile_" + newProfile.toUpperCase())){
-                            invoke('copy_profile', {profileId: profileId, newProfileId: newProfile})
-                            setList((oldValue) => [...oldValue, "profile_" + newProfile.toUpperCase()])
+                        const id = newProfile.trim().toUpperCase()
+                        if (id !== "" && !idList.some(p => p.toUpperCase() === ("profile_" + id).toUpperCase())){
+                            invoke('copy_profile', {profileId: profileId, newProfileId: id})
+                            setList((oldValue) => [...oldValue, "profile_" + id])
                         }
                         setNewProfile("")
                     }}
@@ -226,19 +231,19 @@ const Launcher = ({ className }: Props) => {
                                         <>
                                             <div style={{display: "inline"}}>
                                                 <div className="btn m" onClick={newProfileModal.open}>New</div>
-                                                <div className="btn m" onClick={()=> {profileId !== null && renameProfileModal.open()}}>Rename</div>
-                                                <div className="btn m" onClick={()=> {profileId !== null && copyProfileModal.open()}}>Copy</div>
-                                                <div className="btn m" onClick={()=> {profileId !== null && delProfileModal.open()}}>Remove</div>
-                                                <div className="btn m" onClick={()=> {profileId !== null && resetProfileModal.open()}}>Reset</div>
+                                                <div className="btn m" onClick={()=> {profileId !== "" && renameProfileModal.open()}}>Rename</div>
+                                                <div className="btn m" onClick={()=> {profileId !== "" && copyProfileModal.open()}}>Copy</div>
+                                                <div className="btn m" onClick={()=> {profileId !== "" && delProfileModal.open()}}>Remove</div>
+                                                <div className="btn m" onClick={()=> {profileId !== "" && resetProfileModal.open()}}>Reset</div>
                                                 <div className="btn m" onClick={refreshProfiles}>Refresh</div>
                                             </div>
 
                                             <table id="profiles">
-                                                {idList.sort((a,b) => (a > b) ? 1 : ((b > a) ? -1 : 0)).slice( (currentPage -1) * 4,  (currentPage -1) * 4 + 4).map((pid, index) => <>
-                                                    <tr key={index} className={pid.replaceAll("profile_","") === profileId ? "selected" : ""} onClick={() => setPID(pid.replaceAll("profile_",""))}>
-                                                        <td key={index}>{(pid.startsWith("profile_")? pid.replace("profile_","") : pid)}</td>
+                                                {idList.sort((a,b) => (a > b) ? 1 : ((b > a) ? -1 : 0)).slice( (currentPage -1) * 4,  (currentPage -1) * 4 + 4).map(pid =>
+                                                    <tr key={pid} className={pid.replaceAll("profile_","") === profileId ? "selected" : ""} onClick={() => setPID(pid.replaceAll("profile_",""))}>
+                                                        <td>{(pid.startsWith("profile_")? pid.replace("profile_","") : pid)}</td>
                                                     </tr>
-                                                </>)}
+                                                )}
                                                 <div style={{display:"flex", textAlign: "center", alignItems: "center",fontSize: "1rem" }}>
                                                     <div  style={{width: "50%", fontSize: "1.5rem"}} className="btn sm" onClick={()=> {setPage((current) => current === 1? current: current -1)}}>{"<-"}</div>
                                                     Page: {currentPage}/{Math.ceil(idList.length / 4)}
