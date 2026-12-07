@@ -109,7 +109,8 @@ const Launcher = ({ className }: Props) => {
                 lastVersion.current = myJson.version
                 updateModal.open()
             }
-        });
+        })
+        .catch(() => {});
     }
 
     if (currentVersion === "NaN") {
@@ -142,7 +143,7 @@ const Launcher = ({ className }: Props) => {
                             <p>Do you want to open download page ?</p>
                         </>
                     }
-                    onYes={() => {window.open("https://github.com/MadrigalStreetCartel/neuz/releases/Neuz-v" + lastVersion.current)}}
+                    onYes={() => {window.open("https://github.com/MadrigalStreetCartel/neuz/releases/tag/Neuz-v" + lastVersion.current)}}
                 />
 
                 <YesNoModal isShowing={newProfileModal.isShown} hide={newProfileModal.close}
