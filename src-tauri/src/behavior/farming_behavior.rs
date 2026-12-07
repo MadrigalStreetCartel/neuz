@@ -695,7 +695,7 @@ impl FarmingBehavior<'_> {
         let started_formatted = DateTime::format_time(started_elapsed);
 
         let elapsed_time_to_kill = self.last_initial_attack_time.elapsed();
-        let elapsed_search_time = self.last_kill_time.elapsed() - elapsed_time_to_kill;
+        let elapsed_search_time = self.last_kill_time.elapsed().saturating_sub(elapsed_time_to_kill);
 
         let search_time_as_secs = {
             if self.kill_count > 0 {
@@ -706,11 +706,8 @@ impl FarmingBehavior<'_> {
         };
         let time_to_kill_as_secs = elapsed_time_to_kill.as_secs_f32();
 
-        let kill_per_minute = DateTime::format_float(
-            60.0 / (time_to_kill_as_secs + search_time_as_secs),
-            0
-        );
-        let kill_per_hour = DateTime::format_float(kill_per_minute * 60.0, 0);
+        let (kill_per_minute, kill_per_hour) =
+            kill_rates(time_to_kill_as_secs + search_time_as_secs);
 
         let elapsed_search_time_string = format!(
             "{}secs",
@@ -733,5 +730,35 @@ impl FarmingBehavior<'_> {
             (kill_per_minute, kill_per_hour),
             (elapsed_search_time.as_millis(), elapsed_time_to_kill.as_millis())
         )
+    }
+}
+
+fn kill_rates(cycle_secs: f32) -> (f32, f32) {
+    if !cycle_secs.is_finite() || cycle_secs <= 0.0 {
+        return (0.0, 0.0);
+    }
+    (
+        DateTime::format_float(60.0 / cycle_secs, 2),
+        DateTime::format_float(3600.0 / cycle_secs, 2)
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::kill_rates;
+
+    #[test]
+    fn kill_rates_for_positive_cycles() {
+        assert_eq!(kill_rates(60.0), (1.0, 60.0));
+        assert_eq!(kill_rates(40.0), (1.5, 90.0));
+        assert_eq!(kill_rates(90.0), (0.67, 40.0));
+    }
+
+    #[test]
+    fn kill_rates_for_invalid_cycles() {
+        assert_eq!(kill_rates(0.0), (0.0, 0.0));
+        assert_eq!(kill_rates(f32::NAN), (0.0, 0.0));
+        assert_eq!(kill_rates(f32::INFINITY), (0.0, 0.0));
+        assert_eq!(kill_rates(-1.0), (0.0, 0.0));
     }
 }
