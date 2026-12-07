@@ -1,7 +1,6 @@
 import ConfigLabel from '../config/ConfigLabel'
 import ConfigPanel from '../config/ConfigPanel'
 
-import NumericInput from '../config/NumericInput'
 import StringList from '../config/StringList'
 
 import { ShoutConfigModel } from '../../models/BotConfig'

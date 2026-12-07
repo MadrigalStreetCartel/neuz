@@ -1,10 +1,6 @@
 import styled from 'styled-components'
-import ConfigLabel from './config/ConfigLabel'
-import ConfigTableRow from './config/ConfigTableRow'
 import Modal from './Modal'
-import ConfigTable from './config/ConfigTable'
 import { ReactElement } from 'react'
-import { message } from '@tauri-apps/api/dialog'
 
 type Props = {
     className?: string,
