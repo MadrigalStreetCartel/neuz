@@ -408,7 +408,7 @@ impl FarmingBehavior<'_> {
                 self.rotation_movement_tries = 0;
                 //slog::debug!(self.logger, "Found mobs"; "mob_type" => mob_type, "mob_count" => mob_list.len());
                 if
-                    let Some(mob) = ({
+                    let Some(mob) = {
                         // Try avoiding detection of last killed mob
                         if self.avoided_bounds.is_empty() {
                             image.find_closest_mob(
@@ -425,7 +425,7 @@ impl FarmingBehavior<'_> {
                                 self.logger
                             )
                         }
-                    })
+                    }
                 {
                     // Transition to next state
                     State::EnemyFound(*mob)
@@ -559,7 +559,7 @@ impl FarmingBehavior<'_> {
 
     fn on_verify_target(
         &mut self,
-        config: &FarmingConfig,
+        _config: &FarmingConfig,
         mob: Target,
         image: &mut ImageAnalyzer
     ) -> State {
