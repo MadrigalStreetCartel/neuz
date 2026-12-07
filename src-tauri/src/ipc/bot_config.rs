@@ -533,3 +533,128 @@ impl BotConfig {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{json, Value};
+
+    use super::*;
+
+    /// A profile config in the on-disk format written by v0.16.4
+    /// (`.botconfig_<profile>`), with one configured slot per mode.
+    fn stored_config() -> Value {
+        let unused_slot = json!({
+            "slot_type": "Unused", "slot_cooldown": null, "slot_threshold": null, "slot_enabled": true
+        });
+        let slot_bar = |first_slot: Value| {
+            let mut slots = vec![first_slot];
+            slots.extend(std::iter::repeat(unused_slot.clone()).take(9));
+            json!({ "slots": slots })
+        };
+        let slot_bars = |first_slot: Value| {
+            let mut bars = vec![slot_bar(first_slot)];
+            bars.extend(std::iter::repeat(slot_bar(unused_slot.clone())).take(8));
+            bars
+        };
+        json!({
+            "change_id": 42,
+            "is_running": false,
+            "mode": "Farming",
+            "farming_config": {
+                "slot_bars": slot_bars(json!({
+                    "slot_type": "Food", "slot_cooldown": 1000, "slot_threshold": 60, "slot_enabled": true
+                })),
+                "circle_pattern_rotation_duration": 30,
+                "farming_enabled": null,
+                "prevent_already_attacked": true,
+                "prioritize_aggro": true,
+                "is_stop_fighting": false,
+                "passive_mobs_colors": [234, 234, 149],
+                "passive_tolerence": 5,
+                "aggressive_mobs_colors": [179, 23, 23],
+                "aggressive_tolerence": 10,
+                "violet_mobs_colors": null,
+                "violet_tolerence": null,
+                "obstacle_avoidance_cooldown": 3000,
+                "obstacle_avoidance_max_try": 3,
+                "min_mobs_name_width": 15,
+                "max_mobs_name_width": 180,
+                "min_hp_attack": 30,
+                "on_death_disconnect": true,
+                "interval_between_buffs": 2000,
+                "mobs_timeout": 0,
+                "aoe_farming": 1,
+                "on_afk_disconnect": null,
+                "afk_timeout": null
+            },
+            "support_config": {
+                "slot_bars": slot_bars(json!({
+                    "slot_type": "HealSkill", "slot_cooldown": null, "slot_threshold": 80, "slot_enabled": false
+                })),
+                "obstacle_avoidance_cooldown": null,
+                "on_death_disconnect": false,
+                "on_afk_disconnect": null,
+                "is_in_party": true,
+                "afk_timeout": null,
+                "interval_between_buffs": 2000,
+                "max_main_distance": 100
+            },
+            "shout_config": {
+                "shout_interval": 30000,
+                "shout_messages": ["first message", "second message"],
+                "on_afk_disconnect": null,
+                "afk_timeout": null
+            }
+        })
+    }
+
+    #[test]
+    fn stored_config_is_read_and_written_unchanged() {
+        let stored = stored_config();
+        let config: BotConfig = serde_json::from_value(stored.clone()).expect("stored config parses");
+
+        assert_eq!(config.change_id(), 42);
+        assert_eq!(config.mode(), Some(BotMode::Farming));
+        assert_eq!(config.farming_config().slot_index(SlotType::Food), Some((0, 0)));
+        assert_eq!(config.farming_config().get_slot_cooldown(0, 0), Some(1000));
+        assert_eq!(config.farming_config().passive_mobs_colors(), [Some(234), Some(234), Some(149)]);
+        assert_eq!(config.farming_config().min_hp_attack(), 30);
+        assert!(config.support_config().is_in_party());
+        assert!(!config.support_config().on_death_disconnect());
+        assert_eq!(config.shout_config().shout_messages(), vec!["first message", "second message"]);
+
+        // Writing the config back must produce exactly the same document
+        assert_eq!(serde_json::to_value(&config).unwrap(), stored);
+    }
+
+    #[test]
+    fn config_with_missing_optional_fields_uses_defaults() {
+        let config: BotConfig = serde_json::from_value(json!({
+            "change_id": 1,
+            "is_running": false,
+            "mode": null,
+            "farming_config": {},
+            "support_config": {},
+            "shout_config": {}
+        }))
+        .expect("minimal config parses");
+
+        assert_eq!(config.mode(), None);
+        assert_eq!(config.farming_config().slot_bars().len(), 9);
+        assert_eq!(config.farming_config().circle_pattern_rotation_duration(), 30);
+        assert!(config.farming_config().on_death_disconnect());
+        assert_eq!(config.shout_config().shout_interval(), 30000);
+    }
+
+    #[test]
+    fn missing_config_file_falls_back_to_default() {
+        // A file inside a directory that does not exist, so nothing has to be deleted
+        let path = std::env::temp_dir()
+            .join(format!("neuz-test-{}-missing-dir", std::process::id()))
+            .join(".botconfig_missing");
+        assert!(!path.exists());
+        let config = BotConfig::deserialize_or_default(path.to_string_lossy().into_owned());
+        assert_eq!(config.change_id(), 0);
+        assert_eq!(config.mode(), None);
+    }
+}
