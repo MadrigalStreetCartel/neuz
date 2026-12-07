@@ -90,6 +90,8 @@ impl<'a> Behavior<'a> for FarmingBehavior<'a> {
     fn update(&mut self, _config: &BotConfig) {}
     fn stop(&mut self, _config: &BotConfig) {
         //self.slots_usage_last_time = [[None; 10]; 9];
+        // Time spent disengaged must not count towards the "No mob time out"
+        self.last_no_ennemy_time = None;
     }
 
     fn interupt(&mut self, _config: &BotConfig) {
@@ -484,6 +486,7 @@ impl FarmingBehavior<'_> {
     }
 
     fn on_enemy_found(&mut self, mob: Target) -> State {
+        self.last_no_ennemy_time = None;
         // Transform attack coords into local window coords
         let point = mob.get_attack_coords();
 
