@@ -324,7 +324,7 @@ fn start_bot(profile_id: String, state: tauri::State<AppState>, app_handle: taur
                         *local_config.write() = new_config.changed();
                     }
                     Err(e) => {
-                        slog::error!(logger_botconfig_c2s, "Failed to parse config change"; "error" => e.to_string(), "error_payload" => payload);
+                        slog::error!(logger_botconfig_c2s, "Failed to parse config change"; "error" => e.to_string());
                     }
                 }
             }
