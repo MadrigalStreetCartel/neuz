@@ -236,18 +236,17 @@ fn rename_profile(
     _state: tauri::State<AppState>,
     app_handle: tauri::AppHandle
 ) {
-    drop(
-        fs::rename(
-            config_folder_path(&app_handle, &profile_id),
-            config_folder_path(&app_handle, &new_profile_id)
-        )
-    );
-    drop(
-        fs::rename(
-            config_folder_path(&app_handle, &profile_id),
-            config_folder_path(&app_handle, &new_profile_id).clone()
-        )
-    );
+    if fs::rename(
+        config_folder_path(&app_handle, &profile_id),
+        config_folder_path(&app_handle, &new_profile_id)
+    ).is_ok() {
+        drop(
+            fs::rename(
+                config_file_path(&app_handle, &profile_id),
+                config_file_path(&app_handle, &new_profile_id)
+            )
+        );
+    }
 }
 
 #[tauri::command]
