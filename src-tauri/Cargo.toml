@@ -7,13 +7,13 @@ license = ""
 repository = ""
 default-run = "app"
 edition = "2021"
-rust-version = "1.57"
+rust-version = "1.89"
 
 [build-dependencies]
-tauri-build = { version = "1.4", features = [] }
+tauri-build = { version = "1.5", features = [] }
 
 [dependencies]
-tauri = { version = "1.4", features = ["api-all"] }
+tauri = { version = "1.8", features = ["api-all"] }
 rand = "0.8.5"
 image = "0.24.2"
 guard = "0.5.1"
@@ -35,7 +35,9 @@ sentry-slog = "0.27.0"
 
 # Platform access
 raw-window-handle = "0.5" # This has to be in sync with the version used by tauri
-libscreenshot = { git = "https://github.com/MadrigalStreetCartel/libscreenshot"}
+# Pinned to the revision that is known to work (and already locked in Cargo.lock),
+# so `cargo update` cannot silently move it to a newer commit.
+libscreenshot = { git = "https://github.com/MadrigalStreetCartel/libscreenshot", rev = "61e1b28014f702d0e97587dd36a6872a3bbead7b" }
 
 [features]
 # by default Tauri runs in production mode

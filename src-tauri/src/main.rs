@@ -120,9 +120,10 @@ fn toggle_main_size(
 
 #[tauri::command]
 fn focus_client(_state: tauri::State<AppState>, app_handle: tauri::AppHandle) {
-    let window = app_handle.get_window("client");
-    drop(window.clone().unwrap().unminimize());
-    drop(window.unwrap().set_focus());
+    if let Some(window) = app_handle.get_window("client") {
+        drop(window.unminimize());
+        drop(window.set_focus());
+    }
 }
 
 #[tauri::command]
@@ -236,18 +237,17 @@ fn rename_profile(
     _state: tauri::State<AppState>,
     app_handle: tauri::AppHandle
 ) {
-    drop(
-        fs::rename(
-            config_folder_path(&app_handle, &profile_id),
-            config_folder_path(&app_handle, &new_profile_id)
-        )
-    );
-    drop(
-        fs::rename(
-            config_folder_path(&app_handle, &profile_id),
-            config_folder_path(&app_handle, &new_profile_id).clone()
-        )
-    );
+    if fs::rename(
+        config_folder_path(&app_handle, &profile_id),
+        config_folder_path(&app_handle, &new_profile_id)
+    ).is_ok() {
+        drop(
+            fs::rename(
+                config_file_path(&app_handle, &profile_id),
+                config_file_path(&app_handle, &new_profile_id)
+            )
+        );
+    }
 }
 
 #[tauri::command]
@@ -324,7 +324,7 @@ fn start_bot(profile_id: String, state: tauri::State<AppState>, app_handle: taur
                         *local_config.write() = new_config.changed();
                     }
                     Err(e) => {
-                        slog::error!(logger_botconfig_c2s, "Failed to parse config change"; "error" => e.to_string(), "error_payload" => payload);
+                        slog::error!(logger_botconfig_c2s, "Failed to parse config change"; "error" => e.to_string());
                     }
                 }
             }

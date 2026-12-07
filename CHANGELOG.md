@@ -6,6 +6,29 @@ Date format: `DD/MM/YYYY`
 [@slyker]: https://github.com/slyker
 <!-- /maintainers -->
 
+**0.16.5**
+> Not released yet (maintenance release)
+- Farming
+    - Stats window redesigned with a card layout (#93) and a responsive layout (#94)
+    - Fix "Fight Time" showing the search time (#94)
+    - Fix kill counter not being updated correctly (#84)
+    - Fix "Global KPM/KPH": the elapsed minutes were rounded, e.g. 0.00 KPM during the first 30 seconds and 10.00 instead of 6.74 KPM for 10 kills in 89 seconds
+    - Fix "Last KPM/KPH" being rounded to whole kills (a 90 second kill cycle showed 1 KPM / 60 KPH instead of 0.67 / 40)
+    - Botting time keeps counting correctly while Neuz is minimized or in the background, and no longer wraps after 60 hours
+    - Fix "No mob time out" disconnecting although monsters were found (or the bot was disengaged) in the meantime
+- Profiles
+    - Renaming a profile keeps its settings (they were left behind under the old name)
+    - Rename/Copy/Remove/Reset only act on a selected profile; new names are trimmed, upper-cased and must not be empty or already exist
+    - The renamed profile stays selected
+- Support
+    - The AFK settings are marked as not implemented yet (#53)
+- Misc
+    - Fix the "update available" dialog opening a broken link
+    - Fix a crash when pressing "Focus" while the game window is not available
+    - Error reports no longer include the full bot configuration when a config change cannot be read
+    - Updated dependencies (Tauri 1.8.3, React 18.3, ...), including security fixes
+    - Builds: Linux builds restored, macOS Intel (x64) builds restored next to Apple Silicon, macOS build fix (#94); merging into main no longer rebuilds and re-uploads the assets of an already published release
+
 **0.16.4**
 > Released on 05.04.2024
 - Farming

@@ -20,7 +20,7 @@
 >  `Neuz` is an enhanced Flyff Universe client & botting software using custom image recognition for a variety of automated actions. 
 
 # Download
-[![Build release](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/main.yml/badge.svg)](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/main.yml)
+[![Build](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/push-testing-build.yml/badge.svg?branch=main)](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/push-testing-build.yml)
 - Latest version: [Download][download]
 - Older versions (Windows only): [Release Archive](./releases)
 
@@ -40,16 +40,22 @@ Join our Discord: https://discord.gg/WR6FuNEYj6
 # Development
 
 Prerequisites:
-- Install a recent `nodejs` version (should work fine with the latest version)
-- Install `yarn` (https://classic.yarnpkg.com/en/docs/install)
+- Install a current `nodejs` LTS version (the CI uses Node.js 24)
+- Install `yarn` 1.x (https://classic.yarnpkg.com/en/docs/install)
 - Install `rustup` (https://rust-lang.org/tools/install)
-- Install the latest stable Rust version via rustup: `rustup install stable`
+- Install the latest stable Rust version via rustup: `rustup install stable` (Rust 1.89 or newer is required)
+- Install the Tauri 1 system dependencies for your platform (https://v1.tauri.app/v1/guides/getting-started/prerequisites).
+  On Linux, Tauri 1 needs `libwebkit2gtk-4.0`, which is available up to Ubuntu 22.04:
+  `sudo apt-get install libgtk-3-dev libwebkit2gtk-4.0-dev libappindicator3-dev librsvg2-dev patchelf`
 
 Building:
-- Create build folder in the root directory
-- Run `yarn` in the root directory to install dependencies
+- Run `yarn install --frozen-lockfile` in the root directory to install dependencies
 - Run `yarn tauri dev` to start the app in development mode
 - Run `yarn tauri build` to build the app for production
+
+Testing:
+- Run `yarn test --watchAll=false` in the root directory for the frontend tests
+- Run `cargo test` in the `src-tauri` directory for the backend tests
 
 Before pushing:
 - run `cargo clippy` in the `src-tauri` directory to check for linting errors

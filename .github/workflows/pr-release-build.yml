@@ -1,46 +1,97 @@
-# if the pull request is merged this workflow will run on pull request merge event and will publish release
-
-name: "PR build release"
+# Runs when commits land on main (e.g. a merged pull request) and creates or
+# updates a DRAFT release "Neuz-v<version>" for the version in
+# src-tauri/tauri.conf.json. A maintainer publishes the draft manually.
+#
+# If the tag for that version already exists (i.e. the release was already
+# published), nothing is built or uploaded, so an official release can never be
+# overwritten by later merges. Bump the version to produce a new release.
+name: "Release build"
 on:
-    pull_request:
-        types: [closed]
-        branches:
-            - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-build
+  cancel-in-progress: false
 
 env:
-    CI: false
+  # react-scripts treats ESLint warnings as errors when CI=true
+  CI: false
+
 jobs:
-    publish-tauri:
-        permissions:
-          contents: write
-        strategy:
-            fail-fast: false
-            matrix:
-                platform: [macos-latest, ubuntu-20.04, windows-latest]
-        runs-on: ${{ matrix.platform }}
-        if: github.event.pull_request.merged == true
-        steps:
-            - uses: actions/checkout@v3
-            - name: setup node
-              uses: actions/setup-node@v3
-              with:
-                  node-version: 20
-            - name: install Rust stable
-              uses: dtolnay/rust-toolchain@stable
-            - name: install dependencies (ubuntu only)
-              if: matrix.platform == 'ubuntu-20.04'
-              run: |
-                  sudo apt-get update
-                  sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev libappindicator3-dev librsvg2-dev patchelf
-            - name: install app dependencies and build it
-              run: yarn && yarn build
-            - uses: tauri-apps/tauri-action@v0
-              env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              with:
-                  tagName: Neuz-v__VERSION__ # this will be replaced by the version in your package.json
-                  releaseName: "Neuz v__VERSION__"
-                  releaseBody: "Join us on Discord and leave a ⭐ on GitHub if you like the project!"
-                  releaseDraft: true
-                  prerelease: false
-                  latest: true
+  check-version:
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.check.outputs.should_release }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        shell: bash
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').package.version")
+          tag="Neuz-v${version}"
+          # --exit-code: 0 = tag exists, 2 = tag missing, anything else = error
+          rc=0
+          git ls-remote --exit-code --tags origin "refs/tags/${tag}" > /dev/null || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "::notice::${tag} is already published; skipping the release build so its assets are not overwritten. Bump package.version in src-tauri/tauri.conf.json to create a new release."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -eq 2 ]; then
+            echo "Creating or updating draft release ${tag}"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Could not check whether ${tag} exists (git ls-remote exit code ${rc})"
+            exit 1
+          fi
+
+  publish-tauri:
+    needs: check-version
+    if: needs.check-version.outputs.should_release == 'true'
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ''
+          # Tauri 1 needs libwebkit2gtk-4.0, which is not available on Ubuntu 24.04
+          - platform: ubuntu-22.04
+            args: ''
+          - platform: macos-latest
+            args: '--target aarch64-apple-darwin'
+          - platform: macos-latest
+            args: '--target x86_64-apple-darwin'
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - name: install dependencies (ubuntu only)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: install app dependencies
+        run: yarn install --frozen-lockfile
+      # tauri-action v1 dropped Tauri 1 support, so stay on v0.
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: Neuz-v__VERSION__ # __VERSION__ is replaced with package.version from src-tauri/tauri.conf.json
+          releaseName: "Neuz v__VERSION__"
+          releaseBody: "Join us on Discord and leave a ⭐ on GitHub if you like the project!"
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

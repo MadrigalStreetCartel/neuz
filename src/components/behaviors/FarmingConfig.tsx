@@ -15,6 +15,7 @@ import Modal from '../Modal'
 import useModal from '../utils/UseModal'
 import YesNoModal from '../YesNoModal'
 import { MsFormat, StopWatchValues } from '../utils/StopWatch'
+import { computeKillRates } from '../utils/KillStats'
 import { DefaultValuesChecker } from '../utils/DefaultValuesChecker'
 import TimeInput from '../config/TimeInput'
 
@@ -76,8 +77,7 @@ const FarmingConfig = ({ className, info, config, onChange, botStopWatch, botSta
     const searchMobStopWatch = MsFormat(info?.last_search_duration ?? 0),
     fightStopWatch = MsFormat(info?.last_fight_duration ?? 0)
 
-    const globalKPM = ((info?.enemy_kill_count?? 0) / Math.round(Number(botStopWatch?.timer ?? 0) / 60000)).toFixed(2)
-    const globalKPH = (Number(globalKPM) * 60).toFixed(2)
+    const { perMinute, perHour } = computeKillRates(info?.enemy_kill_count ?? 0, botStopWatch?.timer ?? 0)
 
     return (
         <div className={className}>
@@ -297,11 +297,11 @@ const FarmingConfig = ({ className, info, config, onChange, botStopWatch, botSta
                             </div>
                             <div className="stats__card">
                                 <span className="stats__label">Global KPM</span>
-                                <span className="stats__value">{globalKPM === "NaN" || globalKPM === "Infinity" ? "0.00" : globalKPM}</span>
+                                <span className="stats__value">{perMinute.toFixed(2)}</span>
                             </div>
                             <div className="stats__card">
                                 <span className="stats__label">Global KPH</span>
-                                <span className="stats__value">{globalKPH === "NaN" || globalKPH === "Infinity" ? "0.00" : globalKPH}</span>
+                                <span className="stats__value">{perHour.toFixed(2)}</span>
                             </div>
                         </div>
                     </div>

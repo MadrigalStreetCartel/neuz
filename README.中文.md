@@ -23,7 +23,7 @@
 > 本页面为**自动翻译**。英文版本为**唯一权威版本**，本翻译可能存在错误。
 
 # 下载
-[![Build release](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/main.yml/badge.svg)](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/main.yml)
+[![Build](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/push-testing-build.yml/badge.svg?branch=main)](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/push-testing-build.yml)
 - 最新版本: [下载][download]
 - 旧版本 (仅限 Windows): [版本存档](./releases)
 
@@ -43,16 +43,22 @@
 # 开发指南
 
 ## 依赖环境：
-- 安装 `nodejs` 最新版本（推荐最新版）
-- 安装 `yarn` (https://classic.yarnpkg.com/en/docs/install)
+- 安装 `nodejs` 当前的 LTS 版本（CI 使用 Node.js 24）
+- 安装 `yarn` 1.x (https://classic.yarnpkg.com/en/docs/install)
 - 安装 `rustup` (https://rust-lang.org/tools/install)
-- 使用 rustup 安装最新稳定版 Rust: `rustup install stable`
+- 使用 rustup 安装最新稳定版 Rust: `rustup install stable`（需要 Rust 1.89 或更高版本）
+- 安装对应平台的 Tauri 1 系统依赖 (https://v1.tauri.app/v1/guides/getting-started/prerequisites)。
+  在 Linux 上，Tauri 1 需要 `libwebkit2gtk-4.0`，该库最高在 Ubuntu 22.04 中提供：
+  `sudo apt-get install libgtk-3-dev libwebkit2gtk-4.0-dev libappindicator3-dev librsvg2-dev patchelf`
 
 ## 编译与构建：
-1. 在项目根目录创建 `build` 文件夹
-2. 在根目录运行 `yarn` 以安装依赖
-3. 运行 `yarn tauri dev` 启动开发模式
-4. 运行 `yarn tauri build` 进行生产环境构建
+1. 在根目录运行 `yarn install --frozen-lockfile` 以安装依赖
+2. 运行 `yarn tauri dev` 启动开发模式
+3. 运行 `yarn tauri build` 进行生产环境构建
+
+## 测试：
+- 在根目录运行 `yarn test --watchAll=false` 执行前端测试
+- 在 `src-tauri` 目录运行 `cargo test` 执行后端测试
 
 ## 提交代码前：
 - 在 `src-tauri` 目录运行 `cargo clippy` 检查代码质量

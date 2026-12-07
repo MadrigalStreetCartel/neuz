@@ -5,11 +5,10 @@ import Modal from '../Modal'
 import useModal from '../utils/UseModal'
 import YesNoModal from '../YesNoModal'
 import SlotBar from "../SlotBar"
-import { StopWatchValues, useStopWatch } from "../utils/StopWatch"
+import { StopWatchValues } from "../utils/StopWatch"
 
 import BooleanSlider from '../config/BooleanSlider'
 import ConfigLabel from '../config/ConfigLabel'
-import ConfigPanel from '../config/ConfigPanel'
 import ConfigTable from '../config/ConfigTable'
 import ConfigTableRow from '../config/ConfigTableRow'
 import styled from "styled-components"
@@ -100,12 +99,12 @@ const SupportConfig = ({ className, info, config, onChange, botStopWatch, botSta
                     <ConfigTable>
                         <ConfigTableRow
                             layout="v"
-                            label={<ConfigLabel name="Disconnect" helpText="If enabled will automatically disconnect the AFK character" />}
+                            label={<ConfigLabel name="Disconnect" helpText="This setting currently has no effect (see issue #53)." />}
                             item={<BooleanSlider value={config.on_afk_disconnect ?? false} onChange={value => onChange?.({ ...config, on_afk_disconnect: value })} />}
                         />
 
                         <ConfigTableRow
-                            label={<ConfigLabel name="No action time out" helpText="After this time character will disconnect if AFK Disconnect is enabled" />}
+                            label={<ConfigLabel name="No action time out" helpText="This setting currently has no effect (see issue #53)." />}
                             item={<TimeInput value={config.afk_timeout} onChange={value => onChange({ ...config, afk_timeout: value })} />}
                         />
 

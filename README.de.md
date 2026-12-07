@@ -23,7 +23,7 @@
 > Diese Seite wurde **automatisch übersetzt**. Die englische Version ist die **maßgebliche Quelle**, und diese Übersetzung könnte Fehler enthalten.
 
 # Download
-[![Build release](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/main.yml/badge.svg)](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/main.yml)
+[![Build](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/push-testing-build.yml/badge.svg?branch=main)](https://github.com/MadrigalStreetCartel/neuz/actions/workflows/push-testing-build.yml)
 - Neueste Version: [Download][download]
 - Ältere Versionen (nur Windows): [Release-Archiv](./releases)
 
@@ -43,16 +43,22 @@ Tritt unserem Discord bei: https://discord.gg/WR6FuNEYj6
 # Entwicklung
 
 Voraussetzungen:
-- Installiere eine aktuelle Version von `nodejs` (die neueste Version sollte funktionieren)
-- Installiere `yarn` (https://classic.yarnpkg.com/en/docs/install)
+- Installiere eine aktuelle LTS-Version von `nodejs` (die CI verwendet Node.js 24)
+- Installiere `yarn` 1.x (https://classic.yarnpkg.com/en/docs/install)
 - Installiere `rustup` (https://rust-lang.org/tools/install)
-- Installiere die neueste stabile Rust-Version über rustup: `rustup install stable`
+- Installiere die neueste stabile Rust-Version über rustup: `rustup install stable` (mindestens Rust 1.89)
+- Installiere die Systemabhängigkeiten von Tauri 1 für deine Plattform (https://v1.tauri.app/v1/guides/getting-started/prerequisites).
+  Unter Linux benötigt Tauri 1 `libwebkit2gtk-4.0`, das bis Ubuntu 22.04 verfügbar ist:
+  `sudo apt-get install libgtk-3-dev libwebkit2gtk-4.0-dev libappindicator3-dev librsvg2-dev patchelf`
 
 Erstellung:
-- Erstelle einen Build-Ordner im Hauptverzeichnis
-- Führe `yarn` im Hauptverzeichnis aus, um Abhängigkeiten zu installieren
+- Führe `yarn install --frozen-lockfile` im Hauptverzeichnis aus, um Abhängigkeiten zu installieren
 - Starte die App im Entwicklungsmodus mit `yarn tauri dev`
 - Baue die App für die Produktion mit `yarn tauri build`
+
+Tests:
+- Führe `yarn test --watchAll=false` im Hauptverzeichnis für die Frontend-Tests aus
+- Führe `cargo test` im `src-tauri`-Verzeichnis für die Backend-Tests aus
 
 Vor dem Pushen:
 - Führe `cargo clippy` im `src-tauri`-Verzeichnis aus, um auf Linter-Fehler zu prüfen

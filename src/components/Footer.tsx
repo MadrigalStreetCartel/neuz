@@ -1,11 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
 import { BsDiscord, BsGithub } from 'react-icons/bs'
 
 import SocialButton from './SocialButton'
-import useModal from './utils/UseModal'
-import YesNoModal from './YesNoModal'
-import { getVersion } from '@tauri-apps/api/app'
 
 type Props = {
     className?: string,
@@ -20,7 +16,7 @@ const Footer = ({ className, lastVersion: newVersion = "NaN", currentVersion = "
             <footer className={className}>
                 <SocialButton icon={BsDiscord} label="Join our Discord" href="https://discord.gg/cZr3X3mCnq" />
                 {currentVersion !== "NaN" && (<p id="versionNumber">V{currentVersion}
-                    {(newVersion !== "NaN" && newVersion !== currentVersion) && (<a target="_blank" href={"https://github.com/MadrigalStreetCartel/neuz/releases/tag/Neuz-v" + newVersion} className="badge">NEW UPDATE</a>)}</p>)
+                    {(newVersion !== "NaN" && newVersion !== currentVersion) && (<a target="_blank" rel="noreferrer" href={"https://github.com/MadrigalStreetCartel/neuz/releases/tag/Neuz-v" + newVersion} className="badge">NEW UPDATE</a>)}</p>)
                 }
                 <SocialButton icon={BsGithub} label="Star us on GitHub" href="https://github.com/MadrigalStreetCartel/neuz" />
             </footer>
